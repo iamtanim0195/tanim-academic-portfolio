@@ -1,4 +1,5 @@
 import React, { Suspense } from 'react';
+import { connection } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { isAdminUser } from '@/lib/auth';
 import { Container } from '@/components/ui/Container';
@@ -28,6 +29,8 @@ function CertificationsSkeleton() {
 }
 
 async function CertificationsContent() {
+    await connection();
+
     const admin = await isAdminUser();
     const supabase = await createServerSupabaseClient();
 
