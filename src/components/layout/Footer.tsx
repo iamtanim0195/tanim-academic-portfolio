@@ -59,7 +59,7 @@ export function Footer() {
                 </div>
 
                 <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-secondary-text gap-4">
-                    <p>© {currentYear ? `${currentYear} ` : ''}CSE Academic Portfolio. Built with Next.js & Supabase.</p>
+                    <p>© {currentYear ? `${currentYear} ` : ''}MD.Sahadat Hossen Tanim Portfolio.<br />sahadatmd195@gmail.com</p>
                     <div className="flex items-center gap-4">
                         <Link href="/admin/login" className="hover:text-accent font-mono text-[11px] transition-colors">
                             [Admin Portal]

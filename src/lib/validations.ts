@@ -96,3 +96,10 @@ export const aboutSchema = z.object({
             .filter(Boolean)
     ),
 });
+
+export const skillSchema = z.object({
+    name: z.string().min(1, 'Skill name is required').max(80),
+    category: z.string().min(1, 'Category is required').max(50),
+    proficiency: z.coerce.number().min(1).max(100).default(85),
+    orderIndex: z.coerce.number().int().default(0),
+});

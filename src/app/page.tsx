@@ -15,7 +15,7 @@ import {
   HeroBackgroundControl,
   LibraryChoiceItem,
 } from '@/components/home/HeroBackgroundControl';
-
+import { TechnicalSkillsSection } from '@/components/home/TechnicalSkillsSection';
 
 
 export default function HomePage() {
@@ -140,6 +140,11 @@ async function HomePageContent() {
 
     libraryItems = [...fromAssets, ...fromAvatars, ...fromProjects];
   }
+  const { data: skills } = await supabase
+    .from('skills')
+    .select('*')
+    .order('order_index', { ascending: true })
+    .order('created_at', { ascending: true });
 
   return (
     <main className="py-12 space-y-20">
@@ -224,26 +229,9 @@ async function HomePageContent() {
       </section>
 
       {/* Technical Skills Preview */}
-      <section className="py-8">
-        <Container>
-          <SectionHeading
-            eyebrow="TOOLING & STACK"
-            title="Technical Skills"
-            subtitle="Core programming languages, ML frameworks, and robotic development platforms."
-          />
-
-          <div className="p-8 bg-surface border border-border-subtle rounded-xl space-y-4">
-            <h4 className="text-xs font-mono uppercase tracking-widest text-accent font-semibold">
-              Featured Technologies
-            </h4>
-            <div className="flex flex-wrap gap-2">
-              {sampleSkills.map((skill) => (
-                <SkillBadge key={skill} name={skill} />
-              ))}
-            </div>
-          </div>
-        </Container>
-      </section>
+      <Container>
+        <TechnicalSkillsSection isAdmin={admin} skills={skills || []} />
+      </Container>
 
       {/* Recent Feed & Publications Teaser */}
       <section className="py-8">
