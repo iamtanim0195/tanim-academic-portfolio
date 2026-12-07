@@ -73,3 +73,11 @@ export const heroMediaSchema = z.object({
     url: z.string().url('Please provide a valid URL or upload a file'),
     setActive: z.boolean().default(true),
 });
+export const certificationSchema = z.object({
+  title: z.string().min(2, 'Certificate title is required').max(200),
+  imageUrl: z.string().url('Please upload a certificate image, paste a valid URL, or select from library'),
+  issuer: z.string().optional().default(''),
+  issuedDate: z.string().optional().default(''),
+  credentialUrl: z.string().url('Invalid credential verification URL').optional().or(z.literal('')),
+  published: z.boolean().default(true),
+});

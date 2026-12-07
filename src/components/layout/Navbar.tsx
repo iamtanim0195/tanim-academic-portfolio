@@ -14,6 +14,7 @@ const defaultNavItems: NavItem[] = [
     { id: '4', label: 'Publications', href: '/publications', order: 5, isEnabled: true },
     { id: '5', label: 'Feed', href: '/feed', order: 6, isEnabled: true },
     { id: '6', label: 'Contact', href: '/contact', order: 7, isEnabled: true },
+    { id: '7', label: 'Certifications', href: '/certifications', order: 8, isEnabled: true },
 ];
 
 export function Navbar() {
