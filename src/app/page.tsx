@@ -16,7 +16,7 @@ import {
   LibraryChoiceItem,
 } from '@/components/home/HeroBackgroundControl';
 import { TechnicalSkillsSection } from '@/components/home/TechnicalSkillsSection';
-
+import { Heart, MessageCircle } from 'lucide-react';
 
 export default function HomePage() {
   return (
@@ -140,6 +140,21 @@ async function HomePageContent() {
 
     libraryItems = [...fromAssets, ...fromAvatars, ...fromProjects];
   }
+  const { data: recentFeedPosts } = await supabase
+    .from('activities')
+    .select(
+      `
+    id,
+    summary,
+    image_url,
+    likes_count,
+    published_at,
+    activity_comments ( id )
+  `
+    )
+    .eq('published', true)
+    .order('published_at', { ascending: false })
+    .limit(2);
   const { data: skills } = await supabase
     .from('skills')
     .select('*')
@@ -233,41 +248,90 @@ async function HomePageContent() {
         <TechnicalSkillsSection isAdmin={admin} skills={skills || []} />
       </Container>
 
-      {/* Recent Feed & Publications Teaser */}
-      <section className="py-8">
-        <Container>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-
-            {/* Feed Teaser */}
-            <div className="p-8 bg-surface border border-border-subtle rounded-xl space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-mono text-accent">// RECENT UPDATES</span>
-                <Link href="/feed" className="text-xs text-secondary-text hover:text-accent flex items-center gap-1 font-mono">
-                  View All <ArrowRight size={12} />
-                </Link>
-              </div>
-              <h3 className="text-xl font-bold text-primary-text">Academic Activity Feed</h3>
-              <p className="text-xs text-secondary-text">
-                Live stream of ongoing project milestones, reading notes, and scholarship application progress.
-              </p>
+      {/* Live Recent Updates (Latest 1–2 Feed Posts) */}
+      <section className="py-12 border-t border-border-subtle">
+        <div className="p-6 sm:p-8 bg-surface border border-border-subtle rounded-2xl space-y-6">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <span className="text-xs font-mono text-accent">// RECENT UPDATES</span>
+              <h3 className="text-xl font-bold text-primary-text mt-1">
+                Latest from the Activity Feed
+              </h3>
             </div>
 
-            {/* Publications Teaser */}
-            <div className="p-8 bg-surface border border-border-subtle rounded-xl space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-mono text-accent">// OUTPUTS</span>
-                <Link href="/publications" className="text-xs text-secondary-text hover:text-accent flex items-center gap-1 font-mono">
-                  View Papers <BookOpen size={12} />
-                </Link>
-              </div>
-              <h3 className="text-xl font-bold text-primary-text">Publications & Manuscripts</h3>
-              <p className="text-xs text-secondary-text">
-                Peer-reviewed conference papers, workshop submissions, and technical research preprints.
-              </p>
-            </div>
-
+            <Link
+              href="/feed"
+              className="text-xs text-secondary-text hover:text-accent flex items-center gap-1 font-mono shrink-0"
+            >
+              View All <ArrowRight size={13} />
+            </Link>
           </div>
-        </Container>
+
+          {!recentFeedPosts || recentFeedPosts.length === 0 ? (
+            <p className="text-xs text-secondary-text">
+              No updates posted yet.{' '}
+              <Link href="/feed" className="text-accent hover:underline font-mono">
+                Visit Feed →
+              </Link>
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {recentFeedPosts.map((post) => {
+                const commentCount = Array.isArray(post.activity_comments)
+                  ? post.activity_comments.length
+                  : 0;
+                const formattedDate = new Date(post.published_at).toLocaleDateString(
+                  'en-US',
+                  {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                  }
+                );
+
+                return (
+                  <Link
+                    key={post.id}
+                    href="/feed"
+                    className="group p-4 rounded-xl bg-background/70 border border-border-subtle hover:border-accent/40 transition-colors flex flex-col justify-between gap-4"
+                  >
+                    <div className="space-y-3">
+                      {post.image_url && (
+                        <div className="h-40 w-full rounded-lg overflow-hidden bg-surface border border-border-subtle">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={post.image_url}
+                            alt="Recent feed update"
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
+                        </div>
+                      )}
+
+                      <p className="text-xs sm:text-sm text-primary-text leading-relaxed line-clamp-3 whitespace-pre-line">
+                        {post.summary}
+                      </p>
+                    </div>
+
+                    <div className="pt-3 border-t border-border-subtle flex items-center justify-between text-[11px] font-mono text-secondary-text">
+                      <time>{formattedDate}</time>
+
+                      <div className="flex items-center gap-3">
+                        <span className="inline-flex items-center gap-1">
+                          <Heart size={12} className="text-accent" />
+                          {post.likes_count || 0}
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <MessageCircle size={12} className="text-accent" />
+                          {commentCount}
+                        </span>
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </section>
     </main>
   );
