@@ -13,10 +13,10 @@ interface SocialLinksProps {
 }
 
 export function SocialLinks({
-    githubUrl = 'https://github.com',
-    linkedinUrl = 'https://linkedin.com',
-    googleScholarUrl = 'https://scholar.google.com',
-    email = 'academic@example.com',
+    githubUrl = 'https://github.com/iamtanim0195',
+    linkedinUrl = 'https://linkedin.com/in/iamtanim0195',
+    googleScholarUrl = 'https://www.researchgate.net/profile/Sahadat-Tanim',
+    email = 'sahadatmd195@gmail.com',
     className,
     iconSize = 18,
 }: SocialLinksProps) {

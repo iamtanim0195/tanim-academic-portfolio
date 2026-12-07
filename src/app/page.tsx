@@ -181,12 +181,12 @@ async function HomePageContent() {
               </div>
 
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-primary-text leading-tight">
-                Computer Science & <br />
-                <span className="text-accent">Robotics Researcher</span>
+                AI & Embedded Robotics Enthusiast
               </h1>
 
               <p className="text-secondary-text text-base sm:text-lg leading-relaxed max-w-2xl">
-                B.Sc. Computer Science & Engineering student specializing in autonomous system control, reinforcement learning models, and computer vision perception pipelines.
+                Computer Science and Engineering undergraduate with research and practical experience in Artificial Intelligence, Computer
+                Vision, Deep Learning, Embedded Systems, and Robotics
               </p>
 
               <div className="flex flex-wrap items-center gap-4 pt-2">
