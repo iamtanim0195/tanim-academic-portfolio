@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { isAdminUser } from '@/lib/auth';
 import { Container } from '@/components/ui/Container';
@@ -8,7 +8,26 @@ import {
     MediaLibraryImage,
 } from '@/components/certifications/CertificationsManager';
 
-export default async function CertificationsPage() {
+function CertificationsSkeleton() {
+    return (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[1, 2, 3].map((n) => (
+                <div
+                    key={n}
+                    className="bg-surface border border-border-subtle rounded-2xl overflow-hidden animate-pulse"
+                >
+                    <div className="aspect-[4/3] bg-background" />
+                    <div className="p-5 space-y-2">
+                        <div className="h-4 w-3/4 bg-background rounded" />
+                        <div className="h-3 w-1/2 bg-background rounded" />
+                    </div>
+                </div>
+            ))}
+        </div>
+    );
+}
+
+async function CertificationsContent() {
     const admin = await isAdminUser();
     const supabase = await createServerSupabaseClient();
 
@@ -23,7 +42,6 @@ export default async function CertificationsPage() {
 
     const { data: certifications } = await query;
 
-    // Gather existing images across Media Library, Feed, and Projects for the admin picker
     let libraryImages: MediaLibraryImage[] = [];
     if (admin) {
         const [{ data: assets }, { data: activities }, { data: projects }] =
@@ -77,6 +95,16 @@ export default async function CertificationsPage() {
     }
 
     return (
+        <CertificationsManager
+            isAdmin={admin}
+            certifications={certifications || []}
+            libraryImages={libraryImages}
+        />
+    );
+}
+
+export default function CertificationsPage() {
+    return (
         <main className="py-12">
             <Container className="max-w-6xl space-y-10">
                 <SectionHeading
@@ -86,11 +114,9 @@ export default async function CertificationsPage() {
                     className="mb-0"
                 />
 
-                <CertificationsManager
-                    isAdmin={admin}
-                    certifications={certifications || []}
-                    libraryImages={libraryImages}
-                />
+                <Suspense fallback={<CertificationsSkeleton />}>
+                    <CertificationsContent />
+                </Suspense>
             </Container>
         </main>
     );
