@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { connection } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { isAdminUser } from '@/lib/auth';
 import {
@@ -19,7 +20,33 @@ import {
     ArrowUpRight,
 } from 'lucide-react';
 
-export default async function AdminDashboardPage() {
+function AdminDashboardSkeleton() {
+    return (
+        <div className="space-y-8 max-w-6xl animate-pulse">
+            <div className="h-10 w-64 bg-surface rounded-lg" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {[1, 2, 3, 4].map((n) => (
+                    <div
+                        key={n}
+                        className="h-40 bg-surface border border-border-subtle rounded-xl"
+                    />
+                ))}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {[1, 2, 3, 4].map((n) => (
+                    <div
+                        key={n}
+                        className="h-24 bg-surface border border-border-subtle rounded-xl"
+                    />
+                ))}
+            </div>
+        </div>
+    );
+}
+
+async function AdminDashboardContent() {
+    await connection();
+
     const admin = await isAdminUser();
     if (!admin) {
         redirect('/admin/login');
@@ -38,15 +65,31 @@ export default async function AdminDashboardPage() {
         { data: mediaAssets },
         { data: comments },
     ] = await Promise.all([
-        supabase.from('projects').select('id, title, slug, published, created_at').order('created_at', { ascending: false }),
-        supabase.from('publications').select('id, title, published, created_at').order('created_at', { ascending: false }),
-        supabase.from('activities').select('id, title, summary, published, likes_count, published_at').order('published_at', { ascending: false }),
-        supabase.from('certifications').select('id, title, published, created_at').order('created_at', { ascending: false }),
+        supabase
+            .from('projects')
+            .select('id, title, slug, published, created_at')
+            .order('created_at', { ascending: false }),
+        supabase
+            .from('publications')
+            .select('id, title, published, created_at')
+            .order('created_at', { ascending: false }),
+        supabase
+            .from('activities')
+            .select('id, title, summary, published, likes_count, published_at')
+            .order('published_at', { ascending: false }),
+        supabase
+            .from('certifications')
+            .select('id, title, published, created_at')
+            .order('created_at', { ascending: false }),
         supabase.from('cv_links').select('id, label, is_active'),
         supabase.from('hero_media_items').select('id, label, is_active'),
         supabase.from('hero_bg_media').select('id'),
         supabase.from('media_assets').select('id'),
-        supabase.from('activity_comments').select('id, author_name, content, created_at').order('created_at', { ascending: false }).limit(5),
+        supabase
+            .from('activity_comments')
+            .select('id, author_name, content, created_at')
+            .order('created_at', { ascending: false })
+            .limit(5),
     ]);
 
     const activeCv = (cvLinks || []).find((c) => c.is_active);
@@ -295,5 +338,13 @@ export default async function AdminDashboardPage() {
                 </div>
             </div>
         </div>
+    );
+}
+
+export default function AdminDashboardPage() {
+    return (
+        <Suspense fallback={<AdminDashboardSkeleton />}>
+            <AdminDashboardContent />
+        </Suspense>
     );
 }
