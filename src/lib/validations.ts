@@ -74,10 +74,25 @@ export const heroMediaSchema = z.object({
     setActive: z.boolean().default(true),
 });
 export const certificationSchema = z.object({
-  title: z.string().min(2, 'Certificate title is required').max(200),
-  imageUrl: z.string().url('Please upload a certificate image, paste a valid URL, or select from library'),
-  issuer: z.string().optional().default(''),
-  issuedDate: z.string().optional().default(''),
-  credentialUrl: z.string().url('Invalid credential verification URL').optional().or(z.literal('')),
-  published: z.boolean().default(true),
+    title: z.string().min(2, 'Certificate title is required').max(200),
+    imageUrl: z.string().url('Please upload a certificate image, paste a valid URL, or select from library'),
+    issuer: z.string().optional().default(''),
+    issuedDate: z.string().optional().default(''),
+    credentialUrl: z.string().url('Invalid credential verification URL').optional().or(z.literal('')),
+    published: z.boolean().default(true),
+});
+
+export const aboutSchema = z.object({
+    subtitle: z.string().min(5, 'Subtitle is required').max(300),
+    bioParagraphs: z.string().min(20, 'Biography cannot be empty').max(6000),
+    researchObjective: z.string().min(10, 'Research objective is required').max(1500),
+    degreeProgram: z.string().min(2, 'Degree program is required').max(150),
+    focusArea: z.string().min(2, 'Focus area is required').max(150),
+    targetGoal: z.string().min(2, 'Target goal is required').max(150),
+    milestones: z.string().transform((val) =>
+        val
+            .split('\n')
+            .map((line) => line.trim())
+            .filter(Boolean)
+    ),
 });
