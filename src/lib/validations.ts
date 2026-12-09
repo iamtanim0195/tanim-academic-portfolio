@@ -1,27 +1,24 @@
 import { z } from 'zod';
 
 export const projectSchema = z.object({
-    title: z.string().min(3, 'Title must be at least 3 characters'),
-    slug: z
-        .string()
-        .min(3, 'Slug is required')
-        .regex(/^[a-z0-9-]+$/, 'Slug must contain only lowercase letters, numbers, and hyphens'),
-    summary: z.string().min(10, 'Short summary must be at least 10 characters'),
+    title: z.string().min(2, 'Project title is required').max(200),
+    slug: z.string().min(2, 'Slug is required').max(200),
+    summary: z.string().min(5, 'Summary is required').max(500),
     description: z.string().optional().default(''),
-    imageUrl: z.string().optional().default(''),
-    extraImageUrl: z.string().optional().default(''),
-    videoUrl: z.string().optional().default(''),
-    technologies: z.string().transform((val) =>
-        val
-            .split(',')
-            .map((s) => s.trim())
-            .filter(Boolean)
-    ),
-    githubUrl: z.string().url('Invalid Code URL').optional().or(z.literal('')),
+    category: z.string().optional().default('ai-ml'),
+    techStack: z.union([z.array(z.string()), z.string()]).optional().default([]),
+    technologies: z.union([z.array(z.string()), z.string()]).optional().default([]),
+    imageUrl: z.string().url('Invalid thumbnail URL').optional().or(z.literal('')),
+    extraImageUrl: z.string().url('Invalid extra image URL').optional().or(z.literal('')),
+    videoUrl: z.string().url('Invalid video URL').optional().or(z.literal('')),
+    githubUrl: z.string().url('Invalid GitHub URL').optional().or(z.literal('')),
+    liveUrl: z.string().url('Invalid Live Demo URL').optional().or(z.literal('')),
     demoUrl: z.string().url('Invalid Demo URL').optional().or(z.literal('')),
     paperUrl: z.string().url('Invalid Paper URL').optional().or(z.literal('')),
-    isFeatured: z.boolean().default(false),
-    published: z.boolean().default(false),
+    featured: z.boolean().optional().default(false),
+    isFeatured: z.boolean().optional().default(false),
+    published: z.boolean().optional().default(true),
+    orderIndex: z.coerce.number().int().optional().default(0),
 });
 
 export const publicationSchema = z.object({
@@ -39,6 +36,24 @@ export const publicationSchema = z.object({
     isFeatured: z.boolean().optional().default(false),
     published: z.boolean().default(true),
 });
+
+export interface PublicationItem {
+    id: string;
+    title: string;
+    authors: string[] | string;
+    venue: string;
+    year: number;
+    publication_type: string;
+    abstract?: string | null;
+    doi_url?: string | null;
+    pdf_url?: string | null;
+    code_url?: string | null;
+    published: boolean;
+}
+
+export function formatAuthors(authors: string[] | string): string {
+    return Array.isArray(authors) ? authors.join(', ') : authors || '';
+}
 
 export const feedPostSchema = z.object({
     caption: z.string().min(1, 'Caption cannot be empty').max(3000, 'Caption is too long'),
@@ -65,6 +80,14 @@ export const heroMediaSchema = z.object({
     url: z.string().url('Please provide a valid URL or upload a file'),
     setActive: z.boolean().default(true),
 });
+
+export const heroBgSchema = z.object({
+    label: z.string().min(2, 'Label is required').max(120),
+    mediaType: z.enum(['image', 'video']),
+    url: z.string().url('Please provide a valid URL or upload a file'),
+    setActive: z.boolean().default(true),
+});
+
 export const certificationSchema = z.object({
     title: z.string().min(2, 'Certificate title is required').max(200),
     imageUrl: z.string().url('Please upload a certificate image, paste a valid URL, or select from library'),
