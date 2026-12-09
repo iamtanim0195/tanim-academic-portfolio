@@ -23,7 +23,7 @@ export function SocialLinks({
     const links = [
         { label: 'GitHub', href: githubUrl, icon: FaGithub },
         { label: 'LinkedIn', href: linkedinUrl, icon: FaLinkedin },
-        { label: 'Google Scholar', href: googleScholarUrl, icon: HiAcademicCap },
+        { label: 'ResearchGate', href: googleScholarUrl, icon: HiAcademicCap },
         { label: 'Email', href: `mailto:${email}`, icon: HiMail },
     ];
 

@@ -25,26 +25,18 @@ export const projectSchema = z.object({
 });
 
 export const publicationSchema = z.object({
-    title: z.string().min(3, 'Publication title must be at least 3 characters'),
+    title: z.string().min(3, 'Paper title is required').max(300),
+    authors: z.string().min(2, 'Authors list is required').max(400),
+    venue: z.string().min(2, 'Journal or Conference venue is required').max(250),
+    year: z.coerce.number().int().min(2000).max(2100).default(2026),
+    publicationType: z.string().default('journal'),
+    abstract: z.string().optional().default(''),
     description: z.string().optional().default(''),
-    paperUrl: z.string().url('Invalid link URL').optional().or(z.literal('')),
-    authors: z
-        .string()
-        .optional()
-        .default('')
-        .transform((val) =>
-            val
-                .split(',')
-                .map((s) => s.trim())
-                .filter(Boolean)
-        ),
-    venue: z.string().optional().default(''),
-    year: z
-        .string()
-        .optional()
-        .default('')
-        .transform((val) => (val ? Number(val) : null)),
-    isFeatured: z.boolean().default(false),
+    doiUrl: z.string().url('Invalid DOI / Paper URL').optional().or(z.literal('')),
+    paperUrl: z.string().url('Invalid Paper URL').optional().or(z.literal('')),
+    pdfUrl: z.string().url('Invalid PDF URL').optional().or(z.literal('')),
+    codeUrl: z.string().url('Invalid Code Repository URL').optional().or(z.literal('')),
+    isFeatured: z.boolean().optional().default(false),
     published: z.boolean().default(true),
 });
 
