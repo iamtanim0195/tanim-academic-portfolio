@@ -29,7 +29,7 @@ import { StatusBadge } from '@/components/admin/StatusBadge';
 export interface PublicationItem {
     id: string;
     title: string;
-    authors: string;
+    authors: string[] | string;
     venue: string;
     year: number;
     publication_type: string;
@@ -38,6 +38,10 @@ export interface PublicationItem {
     pdf_url?: string | null;
     code_url?: string | null;
     published: boolean;
+}
+
+function formatAuthors(authors: string[] | string): string {
+    return Array.isArray(authors) ? authors.join(', ') : authors || '';
 }
 
 interface PublicationsManagerProps {
@@ -154,7 +158,7 @@ export function PublicationsManager({
 
     const handleCopyBibtex = (pub: PublicationItem) => {
         const key = `tanim${pub.year}${pub.title.split(' ')[0]?.toLowerCase().replace(/[^a-z]/g, '') || 'paper'}`;
-        const bib = `@article{${key},\n  title={${pub.title}},\n  author={${pub.authors}},\n  journal={${pub.venue}},\n  year={${pub.year}}\n}`;
+        const bib = `@article{${key},\n  title={${pub.title}},\n  author={${formatAuthors(pub.authors)}},\n  journal={${pub.venue}},\n  year={${pub.year}}\n}`;
         navigator.clipboard.writeText(bib);
         setCopiedId(pub.id);
         setTimeout(() => setCopiedId(null), 2000);
@@ -226,7 +230,9 @@ export function PublicationsManager({
                                 <h2 className="text-lg sm:text-xl font-bold text-primary-text leading-snug">
                                     {pub.title}
                                 </h2>
-                                <p className="text-xs sm:text-sm text-secondary-text">{pub.authors}</p>
+                                <p className="text-xs sm:text-sm text-secondary-text">
+                                    {formatAuthors(pub.authors)}
+                                </p>
                                 <p className="text-xs font-mono text-accent">{pub.venue}</p>
                             </div>
 
@@ -312,8 +318,8 @@ export function PublicationsManager({
                             {feedback && (
                                 <div
                                     className={`p-3 rounded-xl border text-xs flex items-center gap-2 ${feedback.type === 'success'
-                                        ? 'bg-accent/10 border-accent/40 text-accent'
-                                        : 'bg-red-900/20 border-red-500/40 text-red-400'
+                                            ? 'bg-accent/10 border-accent/40 text-accent'
+                                            : 'bg-red-900/20 border-red-500/40 text-red-400'
                                         }`}
                                 >
                                     {feedback.type === 'success' ? (
@@ -337,12 +343,14 @@ export function PublicationsManager({
                             </div>
 
                             <div className="space-y-1">
-                                <label className="text-xs font-mono text-secondary-text">Authors *</label>
+                                <label className="text-xs font-mono text-secondary-text">
+                                    Authors * (Comma-separated)
+                                </label>
                                 <input
                                     name="authors"
                                     required
-                                    defaultValue={editingItem?.authors || ''}
-                                    placeholder="e.g. Md. Sahadat Hossen Tanim, Fahima Hossain, et al."
+                                    defaultValue={editingItem ? formatAuthors(editingItem.authors) : ''}
+                                    placeholder="e.g. Md. Sahadat Hossen Tanim, Fahima Hossain"
                                     className="w-full px-3 py-2 bg-background border border-border-subtle rounded-lg text-xs text-primary-text focus:border-accent focus:outline-none"
                                 />
                             </div>
